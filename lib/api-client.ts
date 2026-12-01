@@ -112,6 +112,7 @@ async getProductsByCategoryAndLimit(category: string) {
     )
 }
 async createOrder(orderData: {
+  idempotencyKey?: string; 
   name: string;
   email: string;
   products: {

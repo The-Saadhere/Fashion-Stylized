@@ -14,6 +14,7 @@ export interface IOrderProduct {
 
 export interface IOrder {
   userId?: mongoose.Types.ObjectId | string;
+  idempotencyKey?: string;
   name: string;
   email: string;
   products: IOrderProduct[];
@@ -42,6 +43,7 @@ const orderProductSchema = new mongoose.Schema<IOrderProduct>({
 })
 
 const orderSchema = new mongoose.Schema<IOrder>({
+  idempotencyKey: { type: String },
   userId: { type: String, ref: "User" },
   name: { type: String, required: true },
   email: { type: String, required: true },
@@ -60,6 +62,11 @@ const orderSchema = new mongoose.Schema<IOrder>({
   totalAmount: { type: Number, required: true },
   shippingFee: { type: Number, default: 300 },
 }, { timestamps: true })
+
+orderSchema.index(
+  { idempotencyKey: 1 },
+  { unique: true, partialFilterExpression: { idempotencyKey: { $type: "string" } } }
+)
 
 const Order = mongoose.models.Order || mongoose.model<IOrder>("Order", orderSchema);
 

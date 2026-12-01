@@ -79,7 +79,32 @@ export default function Checkout() {
   }, [])
   
 
-  
+  const IDEM_STORAGE = "checkout_idem"
+
+const getIdempotencyKey = (items: CheckoutItem[]) => {
+  const fingerprint = items
+    .map(i => `${i.id}:${i.color || ""}:${i.quantity}`)
+    .sort()
+    .join("|")
+
+  try {
+    const raw = localStorage.getItem(IDEM_STORAGE)
+    if (raw) {
+      const saved = JSON.parse(raw)
+      const fresh = Date.now() - saved.ts < 10 * 60 * 1000 // 10 min TTL
+      if (saved.fp === fingerprint && fresh) return saved.key
+    }
+    const key = crypto.randomUUID()
+    localStorage.setItem(IDEM_STORAGE, JSON.stringify({ key, fp: fingerprint, ts: Date.now() }))
+    return key
+  } catch {
+    return crypto.randomUUID()
+  }
+}
+
+const clearIdempotencyKey = () => {
+  try { localStorage.removeItem(IDEM_STORAGE) } catch {}
+}
 
   // fill name/email from session
   useEffect(() => {
@@ -179,6 +204,22 @@ export default function Checkout() {
 
   const subtotal = checkoutItems.reduce((sum, item) => sum + item.price * item.quantity, 0)
   const total = subtotal + shipping
+//   if (!idempotencyKey) {
+//   const recent = await Order.findOne({
+//     mobileNumber,
+//     totalAmount,
+//     createdAt: { $gte: new Date(Date.now() - 60_000) },
+//   }).select("_id").lean();
+
+//   if (recent) {
+//     return NextResponse.json({
+//       success: true,
+//       message: "Order already placed",
+//       orderId: recent._id.toString(),
+//       duplicate: true,
+//     }, { status: 200 });
+//   }
+// }
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     setForm(prev => ({ ...prev, [e.target.name]: e.target.value }))
@@ -201,9 +242,10 @@ const handleSubmit = async () => {
 
   setLoading(true)
   let orderCreated = false
-
+const idempotencyKey = getIdempotencyKey(checkoutItems)
   try {
     const res = await apiClient.createOrder({
+      idempotencyKey,
       name: form.name,
       email: form.email,
       products: checkoutItems.map(item => ({
@@ -226,6 +268,8 @@ const handleSubmit = async () => {
       setError(res.error || "Failed to place order")
       return
     }
+    orderCreated = true
+clearIdempotencyKey()
 
     orderCreated = true
     // ✅ no Purchase event here — it fires on the confirmation page instead
@@ -238,9 +282,9 @@ const handleSubmit = async () => {
 
     setOrderSuccess(true)
 
-    setTimeout(() => {
+    
       router.push(`/orders/${res.orderId}`)
-    }, 2000)
+    
 
   } catch (err) {
     setError("Something went wrong. Please try again.")
