@@ -13,6 +13,7 @@ import { z } from "zod"
 import type { IOrderProduct } from "@/models/Order"
 
 const createOrderSchema = z.object({
+  idempotencyKey: z.string().uuid().optional(),
   name: z.string().trim().min(1),
   email: z.string().trim().min(1),
   products: z.array(z.object({
@@ -43,6 +44,7 @@ export async function POST(request: NextRequest) {
     }
 
     const {
+      idempotencyKey,
       name,
       email,
       products: requestedProducts,
@@ -52,6 +54,18 @@ export async function POST(request: NextRequest) {
       mobileNumber,
       paymentMethod,
     } = parsed.data;
+
+    if (idempotencyKey) {
+  const existing = await Order.findOne({ idempotencyKey }).select("_id").lean();
+  if (existing) {
+    return NextResponse.json({
+      success: true,
+      message: "Order already placed",
+      orderId: existing._id.toString(),
+      duplicate: true,
+    }, { status: 200 });
+  }
+}
 
     const productIds = [...new Set(requestedProducts.map((item) => item.productId))];
     const catalogProducts = await Product.find({ _id: { $in: productIds } })
@@ -95,8 +109,27 @@ export async function POST(request: NextRequest) {
     const subtotal = products.reduce((sum, item) => sum + item.price * item.quantity, 0);
     const totalAmount = subtotal + deliveryFee;
 
+    if (!idempotencyKey) {
+  const recent = await Order.findOne({
+    mobileNumber,
+    totalAmount,
+    createdAt: { $gte: new Date(Date.now() - 60_000) },
+  }).select("_id").lean();
+
+  if (recent) {
+    return NextResponse.json({
+      success: true,
+      message: "Order already placed",
+      orderId: recent._id.toString(),
+      duplicate: true,
+    }, { status: 200 });
+  }
+}
+
+
     const newOrder = new Order({
       userId: session?.user?.id.toString() || null,
+       idempotencyKey,
       name,
       email,
       products,
@@ -111,8 +144,25 @@ export async function POST(request: NextRequest) {
       shippingFee: deliveryFee,
     });
 
-    const savedOrder = await newOrder.save();
-    const orderId = savedOrder._id.toString();
+  let savedOrder;
+try {
+  savedOrder = await newOrder.save();
+} catch (err: any) {
+  if (err?.code === 11000 && idempotencyKey) {
+    // two simultaneous requests: the other one won, so return its order
+    const winner = await Order.findOne({ idempotencyKey }).select("_id").lean();
+    if (winner) {
+      return NextResponse.json({
+        success: true,
+        message: "Order already placed",
+        orderId: winner._id.toString(),
+        duplicate: true,
+      }, { status: 200 });
+    }
+  }
+  throw err;
+}
+const orderId = savedOrder._id.toString();
 
     try {
       await sendMetaPurchaseEvent(request, {
