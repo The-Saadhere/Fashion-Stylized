@@ -9,6 +9,7 @@ import { getMetaPurchaseEventId } from "@/lib/metaEventIds"
 import Link from "next/link"
 import { Image } from "@imagekit/next"
 import { IOrder } from "@/models/Order"
+import { buildAdvancedMatching } from "@/lib/metaAdvancedMatching"
 
 export default function OrderDetailContent() {
   const { id } = useParams()
@@ -69,18 +70,27 @@ useEffect(() => {
     window.ttq.track("PlaceAnOrder", eventParams, { event_id: `${eventId}_place` })
   }
 
-  // ✅ Facebook Pixel Purchase
-  if (typeof window !== "undefined" && window.fbq) {
-    window.fbq('track', 'Purchase', {
-      value: order.totalAmount,
-      currency: 'PKR',
-      content_ids: contents.map(c => c.content_id),
-      content_type: 'product',
-      num_items: order.products.reduce((sum, p) => sum + p.quantity, 0),
-    }, { eventID: eventId }) // event_id for CAPI dedup, note fbq uses "eventID" not "event_id"
-  } else {
-    console.warn("[Meta Pixel] Purchase not sent: fbq is unavailable", { eventId })
-  }
+ // ✅ Facebook Pixel Purchase (with advanced matching)
+if (typeof window !== "undefined" && window.fbq) {
+  // Re-init with customer data so Meta can match this event to a user
+  window.fbq("init", process.env.NEXT_PUBLIC_META_PIXEL_ID!, buildAdvancedMatching({
+    email: order.email,
+    phone: order.mobileNumber,
+    name: order.name,
+    city: order.city,
+    postalCode: order.postalCode,
+  }))
+
+  window.fbq("track", "Purchase", {
+    value: order.totalAmount,
+    currency: "PKR",
+    content_ids: contents.map(c => c.content_id),
+    content_type: "product",
+    num_items: order.products.reduce((sum, p) => sum + p.quantity, 0),
+  }, { eventID: eventId })
+} else {
+  console.warn("[Meta Pixel] Purchase not sent: fbq is unavailable", { eventId })
+}
 
   apiClient.trackTikTokEvent({
     event: "Purchase",
