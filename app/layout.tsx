@@ -1,13 +1,12 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono,Inter,Cormorant_Garamond } from "next/font/google";
 import "./globals.css";
-import Navbar from "./components/Navbar";
-import Footer from "./components/Footer";
 import { AuthProvider } from "./context/AuthProvider";
 import { GoogleAnalytics } from '@next/third-parties/google';
 import {Suspense} from "react";
 import TikTokPixel from "./components/TikTokPixel";
 import Script from "next/script";
+import { SITE_NAME, SITE_URL, SOCIAL_LINKS } from "@/lib/seo";
 
 
 
@@ -36,10 +35,24 @@ const geistMono = Geist_Mono({
 
 
 
+export const viewport: Viewport = {
+  themeColor: "#0a0a0a",
+  colorScheme: "dark",
+};
+
 export const metadata: Metadata = {
-  title: "Fashion Stylized | Premium Wallets, Watches & Glasses in Pakistan",
+  metadataBase: new URL(SITE_URL),
+  applicationName: SITE_NAME,
+  title: {
+    default: "Fashion Stylized | Premium Wallets, Watches & Glasses in Pakistan",
+    template: "%s",
+  },
   description:
     "Fashion Stylized offers premium wallets, watches, and glasses in Pakistan. Explore stylish accessories for men and women, featuring modern designs, quality craftsmanship, and timeless elegance.",
+  category: "fashion",
+  authors: [{ name: SITE_NAME, url: SITE_URL }],
+  creator: SITE_NAME,
+  publisher: SITE_NAME,
 
   keywords: [
     "Fashion Stylized",
@@ -54,21 +67,26 @@ export const metadata: Metadata = {
     "stylish accessories",
   ],
 
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
+
   openGraph: {
     title: "Fashion Stylized | Premium Wallets, Watches & Glasses in Pakistan",
     description:
       "Shop premium wallets, watches, and glasses in Pakistan. Discover stylish accessories designed for quality, comfort, and elegance.",
     type: "website",
     locale: "en_PK",
-    siteName: "Fashion Stylized",
-    images: [
-      {
-        url: "/og-image.jpg",
-        width: 1200,
-        height: 630,
-        alt: "Fashion Stylized — Premium Accessories",
-      },
-    ],
+    url: SITE_URL,
+    siteName: SITE_NAME,
   },
 
   twitter: {
@@ -76,12 +94,7 @@ export const metadata: Metadata = {
     title: "Fashion Stylized | Premium Wallets, Watches & Glasses in Pakistan",
     description:
       "Explore premium wallets, watches, and glasses for men and women in Pakistan.",
-    images: ["/og-image.jpg"],
   },
-  metadataBase: new URL("https://fashionstylized.store"),
-alternates: {
-  canonical: "/",
-},
 };
 
 export default function RootLayout({
@@ -106,17 +119,42 @@ export default function RootLayout({
             dangerouslySetInnerHTML={{
               __html: JSON.stringify({
                 "@context": "https://schema.org",
-                "@type": "Organization",
-                name: "Fashion Stylized",
-                url: "https://fashionstylized.store",
-                logo: "https://fashionstylized.store/logo.png",
-                contactPoint: {
-                  "@type": "ContactPoint",
-                  telephone: "+92-318-2942654",
-                  contactType: "customer service",
-                  email: "allauddinkamaluddin@gmail.com",
-                },
-                sameAs: [],
+                "@graph": [
+                  {
+                    "@type": "OnlineStore",
+                    "@id": `${SITE_URL}/#organization`,
+                    name: SITE_NAME,
+                    url: SITE_URL,
+                    logo: {
+                      "@type": "ImageObject",
+                      url: `${SITE_URL}/logo.png`,
+                    },
+                    image: `${SITE_URL}/opengraph-image`,
+                    address: {
+                      "@type": "PostalAddress",
+                      addressLocality: "Karachi",
+                      addressCountry: "PK",
+                    },
+                    contactPoint: {
+                      "@type": "ContactPoint",
+                      telephone: "+92-318-2942654",
+                      contactType: "customer service",
+                      email: "allauddinkamaluddin@gmail.com",
+                      areaServed: "PK",
+                      availableLanguage: ["English", "Urdu"],
+                    },
+                    sameAs: SOCIAL_LINKS,
+                  },
+                  {
+                    "@type": "WebSite",
+                    "@id": `${SITE_URL}/#website`,
+                    url: SITE_URL,
+                    name: SITE_NAME,
+                    publisher: {
+                      "@id": `${SITE_URL}/#organization`,
+                    },
+                  },
+                ],
               }),
             }}
           />

@@ -3,7 +3,8 @@ import { Metadata } from "next"
 
 export const metadata: Metadata = {
   title: "Terms & Conditions | Fashion Stylized",
-  description: "Terms and conditions for Fashion Stylized"
+  description: "Terms and conditions for Fashion Stylized",
+  alternates: { canonical: "/terms" },
 }
 
 export default function TermsPage() {

@@ -1,6 +1,8 @@
+import type { Metadata } from "next"
 import CollectionPages from "./CollectionDetails"
+import { SITE_NAME, SITE_URL } from "@/lib/seo"
 
-export const metadata = {
+export const metadata: Metadata = {
   title: "Shop All Collections | Fashion Stylized",
   description:
     "Browse all collections at Fashion Stylized — premium wallets, watches, and glasses in Pakistan. Filter by category to find your perfect accessory.",
@@ -18,12 +20,25 @@ export const metadata = {
     "Fashion Stylized",
   ],
 
+  alternates: {
+    canonical: "/products/collections",
+  },
+
   openGraph: {
     title: "Shop All Collections | Fashion Stylized",
     description:
       "Browse all collections of premium wallets, watches, and glasses at Fashion Stylized.",
+    url: `${SITE_URL}/products/collections`,
+    siteName: SITE_NAME,
     type: "website",
     locale: "en_PK",
+  },
+
+  twitter: {
+    card: "summary_large_image",
+    title: "Shop All Collections | Fashion Stylized",
+    description:
+      "Browse all collections of premium wallets, watches, and glasses at Fashion Stylized.",
   },
 };
 

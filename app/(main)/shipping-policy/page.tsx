@@ -4,7 +4,8 @@ import Link from "next/link"
 
 export const metadata: Metadata = {
   title: "Shipping Policy | Fashion Stylized",
-  description: "Shipping policy for Fashion Stylized — delivery times, fees and coverage across Pakistan."
+  description: "Shipping policy for Fashion Stylized — delivery times, fees and coverage across Pakistan.",
+  alternates: { canonical: "/shipping-policy" },
 }
 
 export default function ShippingPolicyPage() {

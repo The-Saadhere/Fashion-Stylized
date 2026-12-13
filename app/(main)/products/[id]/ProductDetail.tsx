@@ -17,14 +17,17 @@ import { showToast } from "@/lib/toast"
 import ReviewList from '@/app/components/ReviewList'
 import { ProductColor } from '@/models/Product'
 import { fbTrack } from '@/lib/fpixel';
+import type { SerializedProduct } from '@/lib/products'
 
 const getColorEntry = (color: ProductColor) => Object.entries(color)[0] || ["", ""]
 
-const ProductDetail = () => {
-  const [product, setProduct] = useState<IProduct | null>(null)
-  const [loading, setLoading] = useState(true)
+type ProductViewModel = IProduct | SerializedProduct
+
+const ProductDetail = ({ initialProduct = null }: { initialProduct?: SerializedProduct | null }) => {
+  const [product, setProduct] = useState<ProductViewModel | null>(initialProduct)
+  const [loading, setLoading] = useState(!initialProduct)
   const [error, setError] = useState("")
-  const [selectedImage, setSelectedImage] = useState("")
+  const [selectedImage, setSelectedImage] = useState(initialProduct?.images?.[0] || "")
   const [recommendProducts, setRecommendProducts] = useState<IProduct[]>([])
   const [quantity, setQuantity] = useState(1)
   const [addedToCart, setAddedToCart] = useState(false)
@@ -39,12 +42,20 @@ const [wishlistLoading, setWishlistLoading] = useState(false)
   const { setItem } = useBuyNowStore()
   const router = useRouter()
 
-  // fetch product
+  // fetch product if not provided by SSR or when route id changes
   useEffect(() => {
+    const currentId = id?.toString() || ""
+    if (initialProduct && initialProduct._id === currentId) {
+      setProduct(initialProduct)
+      setSelectedImage(initialProduct.images?.[0] || "")
+      setLoading(false)
+      return
+    }
+
     async function getData() {
       try {
         setLoading(true)
-        const res = await apiClient.getProductById(id?.toString() || "")
+        const res = await apiClient.getProductById(currentId)
         if (res.success) {
           setProduct(res.data ?? null)
           setSelectedImage(res.data?.images?.[0] || "")
@@ -58,7 +69,7 @@ const [wishlistLoading, setWishlistLoading] = useState(false)
       }
     }
     getData()
-  }, [id])
+  }, [id, initialProduct])
 
   // fetch recommended products after product loads
   useEffect(() => {

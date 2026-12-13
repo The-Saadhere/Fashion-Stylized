@@ -3,7 +3,8 @@ import { Metadata } from "next"
 
 export const metadata: Metadata = {
   title: "Cookie Policy | Fashion Stylized",
-  description: "Cookie policy for Fashion Stylized"
+  description: "Cookie policy for Fashion Stylized",
+  alternates: { canonical: "/cookies" },
 }
 
 export default function CookiesPage() {

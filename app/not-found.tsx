@@ -1,8 +1,10 @@
 import type { Metadata } from "next"
+import { NOINDEX_ROBOTS } from "@/lib/seo"
 
 export const metadata: Metadata = {
   title: "Page Not Found | Fashion Stylized",
   description: "The page you're looking for doesn't exist or has been moved. Browse our premium wallets, watches, and glasses.",
+  robots: NOINDEX_ROBOTS,
 }
 
 export default function NotFound() {
