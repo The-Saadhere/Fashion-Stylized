@@ -4,7 +4,8 @@ import Link from "next/link"
 
 export const metadata: Metadata = {
   title: "Return Policy | Fashion Stylized",
-  description: "Return and refund policy for Fashion Stylized."
+  description: "Return and refund policy for Fashion Stylized.",
+  alternates: { canonical: "/return-policy" },
 }
 
 export default function ReturnPolicyPage() {

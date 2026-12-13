@@ -4,7 +4,8 @@ import Link from "next/link"
 
 export const metadata: Metadata = {
   title: "Privacy Policy | Fashion Stylized",
-  description: "Privacy policy for Fashion Stylized — how we collect, use and protect your data."
+  description: "Privacy policy for Fashion Stylized — how we collect, use and protect your data.",
+  alternates: { canonical: "/privacy" },
 }
 
 export default function PrivacyPage() {
