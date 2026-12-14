@@ -437,7 +437,7 @@ const handleWishlist = async () => {
                 {product.category}
               </p>
               <p className="mb-3 inline-flex border border-[#d4af37]/60 bg-[#d4af37]/10 px-3 py-1 text-xs font-medium uppercase tracking-[0.18em] text-[#d4af37]">
-                11.11 Sale · Up to 15% Off
+                12.12 Sale · Up to 15% Off
               </p>
               <h1 className="text-4xl lg:text-5xl mb-4 font-cormorant-garamond leading-tight">
                 {product.title}
